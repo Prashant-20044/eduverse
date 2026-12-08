@@ -146,7 +146,6 @@ router.post('/tutor', protect, tutorLimiter, async (req, res) => {
       query: lastUserMessage.content,
       limit: 6,
     });
-    const retrievedMaterialIds = new Set(retrievedChunks.map((chunk) => String(chunk.materialId)));
     const fallbackMaterials = retrievedChunks.length
       ? selectedMaterials.filter((material) => !['pdf', 'whiteboard-notes-pdf'].includes(material.fileType))
       : selectedMaterials;
