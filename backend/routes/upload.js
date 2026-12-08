@@ -34,10 +34,13 @@ const storage = new CloudinaryStorage({
       resource_type = 'raw';
     }
 
+    const originalBaseName = file.originalname.split('.')[0].trim();
+    const safeBaseName = originalBaseName.replace(/\s+/g, '-') || 'upload';
+
     return {
       folder: folder,
       resource_type: resource_type,
-      public_id: `${Date.now()}-${file.originalname.split('.')[0]}`,
+      public_id: `${Date.now()}-${safeBaseName}`.trim(),
     };
   },
 });
