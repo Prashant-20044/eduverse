@@ -103,7 +103,7 @@ coaching/
 
 ### Prerequisites
 
-- **Node.js** v18+ and **npm**
+- **Node.js** v22.13+ and **npm**
 - **MongoDB Atlas** connection string (or a local MongoDB instance)
 - **Google Cloud** OAuth 2.0 Client ID (for Google sign-in)
 - **Cloudinary** account (for media uploads)
@@ -194,11 +194,13 @@ Visit **http://localhost:5173** in your browser.
 
 ## 🤖 AI Study Buddy
 
-The Study Buddy is available from a student's class materials. Students choose up to three PDF or image notes and ask learning questions. PowerPoint files are not supported by the tutor yet.
+The Study Buddy is available from a student's class materials. Students choose up to three PDF or image notes. For PDFs, the backend extracts selectable text, splits it into overlapping chunks, and stores those chunks with the class ID, note ID, file name, and page number. At question time, BM25 keyword ranking retrieves up to six relevant chunks from only the selected notes in the student's own class. Existing PDFs are indexed the first time a student uses them. Chunks are removed when a teacher deletes the source note.
 
-Before sending a question, the student sees a notice and confirms that the selected notes and recent chat messages will be sent to OpenRouter and the selected model provider. EduVerse does not store the chat history. The API request sets `store: false`; review the privacy and data-handling policies for the configured OpenRouter model provider before enabling the feature.
+This first RAG version uses local keyword retrieval rather than a separate embedding provider, so it has no embedding API charge. It works best when the student's question uses terms found in the notes. Image notes are still sent as images to the configured AI model; scanned PDFs without selectable text may not produce searchable chunks. PowerPoint files are not supported by the tutor yet.
 
-The server uses `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`; `OPENROUTER_TUTOR_MODEL` can optionally override the tutor's model.
+Before sending a question, the student sees a notice and confirms that the question, recent chat, retrieved excerpts, and selected image notes may be sent to OpenRouter and its selected model provider. PDF text chunks are stored in EduVerse's MongoDB until the source note is deleted. EduVerse does not store chat history. The API request sets `store: false`; review the data policies for the configured provider.
+
+The server uses `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`; `OPENROUTER_TUTOR_MODEL` can optionally override the tutor model. Model generation still requires an OpenRouter model the account/key can use; paid models need available credits or key budget.
 
 ## 📡 API Reference
 
