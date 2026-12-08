@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const NoteChunk = require('../models/NoteChunk');
+const Class = require('../models/Class');
 
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const MAX_PDF_PAGES = 100;
@@ -102,6 +103,14 @@ const indexPdfMaterial = async ({ classId, materialId, filename, url }) => {
 
   await NoteChunk.deleteMany({ classId, materialId });
   if (documents.length) await NoteChunk.insertMany(documents, { ordered: true });
+  await Class.updateOne(
+    { _id: classId, 'materials._id': materialId },
+    { $set: {
+      'materials.$.textIndexStatus': documents.length ? 'ready' : 'empty',
+      'materials.$.textIndexedAt': new Date(),
+      'materials.$.textChunkCount': documents.length,
+    } }
+  );
   return { chunks: documents.length, pages: pages.length };
 };
 
