@@ -1,6 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const Class = require('../models/Class');
+const TestAttempt = require('../models/TestAttempt');
 const { protect } = require('./auth');
 
 const router = express.Router();
@@ -48,6 +49,18 @@ router.post('/tutor', protect, tutorLimiter, async (req, res) => {
   try {
     if (req.user?.role !== 'student') {
       return res.status(403).json({ success: false, message: 'The study tutor is for student accounts.' });
+    }
+
+    const activeAttempt = await TestAttempt.exists({
+      studentId: req.user._id,
+      status: 'in-progress',
+      expiresAt: { $gt: new Date() },
+    });
+    if (activeAttempt) {
+      return res.status(403).json({
+        success: false,
+        message: 'The study tutor is paused while you have an active timed test.',
+      });
     }
 
     if (!process.env.OPENROUTER_API_KEY) {
