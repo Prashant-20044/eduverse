@@ -120,7 +120,7 @@ router.post('/tutor', protect, tutorLimiter, async (req, res) => {
 
     // Index older uploads the first time they are used by Study Buddy.
     for (const material of selectedPdfMaterials) {
-      const alreadyIndexed = await NoteChunk.exists({
+      const alreadyIndexed = ['ready', 'empty'].includes(material.textIndexStatus) || await NoteChunk.exists({
         classId: classObj._id,
         materialId: material._id,
       });
@@ -147,9 +147,9 @@ router.post('/tutor', protect, tutorLimiter, async (req, res) => {
       limit: 6,
     });
     const retrievedMaterialIds = new Set(retrievedChunks.map((chunk) => String(chunk.materialId)));
-    const fallbackMaterials = selectedMaterials.filter((material) =>
-      !retrievedMaterialIds.has(String(material._id))
-    );
+    const fallbackMaterials = retrievedChunks.length
+      ? selectedMaterials.filter((material) => !['pdf', 'whiteboard-notes-pdf'].includes(material.fileType))
+      : selectedMaterials;
     const retrievedContext = retrievedChunks.map((chunk, index) =>
       `[Source ${index + 1}: ${chunk.filename}, page ${chunk.pageNumber}]\n${chunk.text}`
     ).join('\n\n');
