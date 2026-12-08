@@ -1,12 +1,35 @@
 import { useEffect, useState } from 'react';
 import {
   LiveKitRoom,
-  VideoConference,
   RoomAudioRenderer,
+  VideoTrack,
+  useTracks,
 } from '@livekit/components-react';
+import { Track } from 'livekit-client';
 import '@livekit/components-styles';
 import axios from 'axios';
 import './VideoStream.css';
+
+const TeacherCamera = ({ teacherIdentity }) => {
+  const cameraTracks = useTracks([Track.Source.Camera], { onlySubscribed: true });
+  const teacherTrack = cameraTracks.find(
+    (trackRef) => trackRef.participant.identity === String(teacherIdentity || '')
+  );
+
+  return (
+    <div className="teacher-video-stage">
+      {teacherTrack ? (
+        <VideoTrack trackRef={teacherTrack} />
+      ) : (
+        <div className="teacher-video-placeholder">
+          <span className="teacher-video-placeholder-icon">▶</span>
+          <span>Waiting for the teacher’s video</span>
+        </div>
+      )}
+      <span className="teacher-video-label">Teacher</span>
+    </div>
+  );
+};
 
 const VideoStream = ({ socket, roomId, isTeacher, user, topic = 'Live Class' }) => {
   const [token, setToken] = useState(null);
@@ -14,9 +37,13 @@ const VideoStream = ({ socket, roomId, isTeacher, user, topic = 'Live Class' }) 
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Notify others via socket that stream started, if teacher
     if (isTeacher && socket) {
-      socket.emit('stream-started', { classId: roomId, teacherId: user?.id, teacherName: user?.name, topic });
+      socket.emit('stream-started', {
+        classId: roomId,
+        teacherId: user?.id,
+        teacherName: user?.name,
+        topic,
+      });
     }
 
     const fetchToken = async () => {
@@ -28,9 +55,10 @@ const VideoStream = ({ socket, roomId, isTeacher, user, topic = 'Live Class' }) 
         }
       } catch (err) {
         console.error('Failed to fetch LiveKit token:', err);
-        setError('Failed to connect to media server. Ensure backend is running and keys are set.');
+        setError('Could not connect to the class video. Please try again.');
       }
     };
+
     fetchToken();
   }, [roomId, isTeacher, socket, user, topic]);
 
@@ -42,26 +70,26 @@ const VideoStream = ({ socket, roomId, isTeacher, user, topic = 'Live Class' }) 
     return (
       <div className="video-container glass-panel">
         <div className="video-placeholder">
-          <div className="spinner"></div>
-          <p>Connecting to secure media server...</p>
+          <div className="spinner" />
+          <p>Connecting to class video…</p>
         </div>
       </div>
     );
   }
 
+  const teacherIdentity = isTeacher ? user?.id : user?.teacherId;
+
   return (
-    <div className="video-container glass-panel" style={{ height: '600px' }}>
+    <div className="video-container glass-panel">
       <LiveKitRoom
-        video={isTeacher} // Automatically publish video if teacher
-        audio={isTeacher} // Automatically publish audio if teacher
+        video={isTeacher}
+        audio={isTeacher}
         token={token}
         serverUrl={serverUrl}
-        // Use the default LiveKit components styling
         data-lk-theme="default"
         style={{ height: '100%' }}
       >
-        {/* VideoConference automatically renders all participants' video/audio */}
-        <VideoConference />
+        <TeacherCamera teacherIdentity={teacherIdentity} />
         <RoomAudioRenderer />
       </LiveKitRoom>
     </div>
