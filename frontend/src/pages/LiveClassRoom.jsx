@@ -30,9 +30,8 @@ const LiveClassRoom = () => {
   const [broadcastedPpt, setBroadcastedPpt] = useState(null);
   const [pdfPresentationState, setPdfPresentationState] = useState(DEFAULT_PDF_PRESENTATION_STATE);
 
-  // If a teacher started this from dashboard, state will have isTeacher = true
-  // Otherwise we infer from the logged in user's role
-  const isTeacher = location.state?.isTeacher || user?.role === 'teacher';
+  // Use the authenticated account role; route state is not an authorization source.
+  const isTeacher = user?.role === 'teacher';
 
   useEffect(() => {
     if (!user) {

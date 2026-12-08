@@ -206,7 +206,7 @@ router.get('/:classId/livekit-token', protect, async (req, res) => {
         roomJoin: true, 
         room: roomName,
         canPublish: isTeacher,
-        canPublishData: true,
+        canPublishData: isTeacher,
         canSubscribe: true 
     });
 

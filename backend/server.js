@@ -16,6 +16,9 @@ const { createAdapter } = require('@socket.io/redis-adapter');
 mongoose.set('bufferCommands', false);
 
 const app = express();
+
+// Render runs the app behind one trusted proxy; use its client IP for rate limiting.
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 const defaultOrigins = [
