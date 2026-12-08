@@ -153,7 +153,7 @@ const StudyTutor = () => {
             <div className="study-tutor-privacy">
               <strong>AI data notice</strong>
               <p>
-                Your question, recent messages, retrieved excerpts, and selected image notes are sent to OpenRouter and its selected AI provider. For PDFs, EduVerse extracts text and stores note chunks in MongoDB for retrieval until the note is deleted. EduVerse does not save this chat; the AI provider's data policies apply.
+                Your question, recent messages, selected notes or retrieved PDF excerpts may be sent to OpenRouter and its selected AI provider. For PDFs, EduVerse extracts text and stores note chunks in MongoDB for retrieval until the note is deleted. EduVerse does not save this chat; the AI provider's data policies apply.
               </p>
               <label className="study-tutor-consent">
                 <input
