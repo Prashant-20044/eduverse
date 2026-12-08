@@ -21,6 +21,7 @@ A full-stack real-time online coaching platform that enables teachers to conduct
 - **Whiteboard Viewing** — See the teacher's whiteboard annotations in real-time.
 - **Take Tests** — Attempt timed MCQ tests, auto-submit on expiry, view scores, and retake tests.
 - **Class Notifications** — Receive instant notifications when a teacher goes live.
+- **AI Study Buddy** — Ask questions about selected PDF and image notes from a class; the tutor explains concepts and offers practice guidance.
 
 ### 🔐 Authentication
 
@@ -148,6 +149,8 @@ SMTP_PASS=your_app_password
 # AI-powered test parsing (optional)
 OPENROUTER_API_KEY=your_openrouter_key
 OPENROUTER_MODEL=openai/gpt-4o-mini
+# Optional tutor model override
+OPENROUTER_TUTOR_MODEL=openai/gpt-4o-mini
 ```
 
 Create a **`frontend/.env`** file:
@@ -188,6 +191,14 @@ npm run dev
 Visit **http://localhost:5173** in your browser.
 
 ---
+
+## 🤖 AI Study Buddy
+
+The Study Buddy is available from a student's class materials. Students choose up to three PDF or image notes and ask learning questions. PowerPoint files are not supported by the tutor yet.
+
+Before sending a question, the student sees a notice and confirms that the selected notes and recent chat messages will be sent to OpenRouter and the selected model provider. EduVerse does not store the chat history. The API request sets `store: false`; review the privacy and data-handling policies for the configured OpenRouter model provider before enabling the feature.
+
+The server uses `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`; `OPENROUTER_TUTOR_MODEL` can optionally override the tutor's model.
 
 ## 📡 API Reference
 
