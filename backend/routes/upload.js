@@ -8,6 +8,7 @@ const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('cloudinary').v2;
 const { protect } = require('./auth');
 const Class = require('../models/Class');
+const { indexPdfMaterial, removeMaterialChunks } = require('../services/noteIndexer');
 
 // Cloudinary configuration
 cloudinary.config({
@@ -46,6 +47,20 @@ const storage = new CloudinaryStorage({
 });
 
 const upload = multer({ storage: storage });
+
+const indexSavedPdfMaterial = async (classObj, material) => {
+  if (!['pdf', 'whiteboard-notes-pdf'].includes(material.fileType)) return;
+  try {
+    await indexPdfMaterial({
+      classId: classObj._id,
+      materialId: material._id,
+      filename: material.filename,
+      url: material.url,
+    });
+  } catch (err) {
+    console.warn('Class note indexing warning:', err.message || err);
+  }
+};
 
 const fetchBuffer = (url) => new Promise((resolve, reject) => {
   const client = url.startsWith('https') ? https : http;
@@ -195,6 +210,7 @@ router.post('/material/:classId', protect, upload.single('file'), async (req, re
 
     classObj.materials.push(newMaterial);
     await classObj.save();
+    await indexSavedPdfMaterial(classObj, classObj.materials[classObj.materials.length - 1]);
 
     res.json({ success: true, material: newMaterial, class: classObj });
   } catch (err) {
@@ -229,6 +245,14 @@ router.delete('/material/:classId/:materialId', protect, async (req, res) => {
     const deletedMaterial = material.toObject();
     material.deleteOne();
     await classObj.save();
+
+    if (deletedMaterial._id) {
+      try {
+        await removeMaterialChunks(classObj._id, deletedMaterial._id);
+      } catch (indexErr) {
+        console.warn('Class note index cleanup warning:', indexErr.message || indexErr);
+      }
+    }
 
     if (deletedMaterial.publicId) {
       try {
@@ -285,6 +309,7 @@ router.post('/whiteboard/:classId', protect, async (req, res) => {
 
     classObj.materials.push(newMaterial);
     await classObj.save();
+    await indexSavedPdfMaterial(classObj, classObj.materials[classObj.materials.length - 1]);
 
     res.json({ success: true, material: newMaterial, class: classObj });
   } catch (err) {
@@ -335,6 +360,7 @@ router.post('/whiteboard-pdf/:classId', protect, async (req, res) => {
 
     classObj.materials.push(newMaterial);
     await classObj.save();
+    await indexSavedPdfMaterial(classObj, classObj.materials[classObj.materials.length - 1]);
 
     res.json({ success: true, material: newMaterial, class: classObj });
   } catch (err) {
@@ -384,6 +410,7 @@ router.post('/whiteboard-notes/:classId', protect, async (req, res) => {
 
     classObj.materials.push(newMaterial);
     await classObj.save();
+    await indexSavedPdfMaterial(classObj, classObj.materials[classObj.materials.length - 1]);
 
     res.json({ success: true, material: newMaterial, class: classObj });
   } catch (err) {
