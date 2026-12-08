@@ -11,7 +11,7 @@ import axios from 'axios';
 import './VideoStream.css';
 
 const TeacherCamera = ({ teacherIdentity }) => {
-  const cameraTracks = useTracks([Track.Source.Camera], { onlySubscribed: true });
+  const cameraTracks = useTracks([Track.Source.Camera]);
   const teacherTrack = cameraTracks.find(
     (trackRef) => trackRef.participant.identity === String(teacherIdentity || '')
   );
