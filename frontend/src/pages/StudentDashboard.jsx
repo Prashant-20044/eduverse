@@ -176,6 +176,13 @@ const StudentDashboard = () => {
                   </div>
                   <span className="materials-count-badge">{classItem.materials.length} file(s)</span>
                 </div>
+                <button
+                  type="button"
+                  className="btn-outline btn-sm study-tutor-dashboard-link"
+                  onClick={() => navigate(`/tutor/${classItem._id}`)}
+                >
+                  Ask AI about these notes
+                </button>
                 <div className="materials-list">
                   {classItem.materials.map((material, index) => (
                     <a
