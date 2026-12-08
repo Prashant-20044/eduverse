@@ -92,6 +92,7 @@ app.use('/api', (req, res, next) => {
 // API Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/classes', require('./routes/classes'));
+app.use('/api/ai', require('./routes/aiTutor'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/tests', require('./routes/tests'));
 app.use('/api/redis', require('./routes/redisTest'));
